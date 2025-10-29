@@ -1,47 +1,123 @@
-import { useState } from 'react';
+import { useState } from "react";
+import { stringCalculator } from "./stringCalculator";
 
 const App = () => {
-  const [input, setInput] = useState('');
-  const [result] = useState(null);
+  const [input, setInput] = useState("");
+  const [result, setResult] = useState<number | null>(null);
+  const [error, setError] = useState("");
 
-  const handleCalculate = () => {};
+  const allowedRegex = /^[0-9,\n]*$/;
+
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const value = e.target.value;
+
+    if (!allowedRegex.test(value)) {
+      setError("Only numbers and commas are allowed.");
+      return;
+    }
+
+    setError("");
+    setInput(value);
+  };
+
+  const handleCalculate = () => {
+    try {
+      const value = stringCalculator(input);
+      setResult(value);
+      setError("");
+    } catch (err: any) {
+      setError(err.message);
+      setResult(null);
+    }
+  };
 
   return (
-    <div style={{ padding: '20px', backgroundColor: '#fff', color: '#aaa' }}>
-      <img
-        src='https://images.unsplash.com/photo-1594352161389-11756265d1b5?q=80&w=2574&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
-        width={600}
-        height={400}
-      />
-
-      <h2>String Calculator</h2>
-
-      <h1 style={{ fontSize: '20px' }}>Enter numbers</h1>
-
-      <textarea
-        style={{ margin: '10px 0', color: '#aaa' }}
-        placeholder='Enter numbers'
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-      />
+    <main
+      style={{
+        minHeight: "100vh",
+        backgroundColor: "#fff",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "20px",
+      }}
+    >
 
       <div
-        onClick={handleCalculate}
         style={{
-          padding: '10px',
-          backgroundColor: '#008cba',
-          color: '#fff',
-          border: 'none',
-        }}>
-        Calculate
-      </div>
+          width: "600px",
+          height: "400px",
+          borderRadius: "10px",
+          backgroundImage:
+            "url('https://images.unsplash.com/photo-1594352161389-11756265d1b5?q=80&w=2574&auto=format&fit=crop')",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          boxShadow: "0 4px 10px rgba(0,0,0,0.25)",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
 
-      {result !== null && <p style={{ color: 'green' }}>Result: {result}</p>}
+        <div
+          style={{
+            backgroundColor: "rgba(255,255,255,0.75)",
+            padding: "20px",
+            borderRadius: "8px",
+            width: "80%",
+          }}
+        >
+          <h2 style={{ marginTop: 0 }}>String Calculator</h2>
 
-      <div role='alert'>
-        <p>Make sure you enter numbers correctly!</p>
+          <label htmlFor="numbers-input" style={{ fontWeight: "bold" }}>
+            Enter numbers (comma separated)
+          </label>
+
+          <textarea
+            id="numbers-input"
+            placeholder="Example: 1,2,3"
+            value={input}
+            onChange={handleChange}
+            style={{
+              width: "96%",
+              height: "100px",        
+              marginTop: "8px",
+              marginBottom: "12px",
+              padding: "8px",
+              borderRadius: "5px",
+              resize: "none",       
+            }}
+          />
+
+          <button
+            onClick={handleCalculate}
+            style={{
+              width: "100%",
+              padding: "10px",
+              backgroundColor: "#008cba",
+              color: "#fff",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            Calculate
+          </button>
+
+          {result !== null && (
+            <p style={{ color: "green", marginTop: "10px" }} role="status">
+              ✅ Result: {result}
+            </p>
+          )}
+
+          {error && (
+            <p style={{ color: "red", marginTop: "10px" }} role="alert">
+              ❗ {error}
+            </p>
+          )}
+        </div>
       </div>
-    </div>
+    </main>
   );
 };
 
